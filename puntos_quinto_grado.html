@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puntos de mi grupo | 5.º grado</title>
+<style>
+:root{--ink:#243047;--muted:#68758b;--line:#e6eaf0;--bg:#f5f7fb;--green:#16865d;--red:#c74343;--blue:#315fba;--gold:#f3b844}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#244b78,#387e8d);color:white;padding:24px 18px}
+.wrap{max-width:1050px;margin:auto;padding:0 16px}h1{font-size:clamp(24px,4vw,34px);margin:0 0 5px}header p{margin:0;opacity:.9}
+main{padding:20px 0 45px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:16px;box-shadow:0 4px 16px #1e35500a}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f7f9fc;border-radius:12px;padding:13px}.stat b{display:block;font-size:25px}.muted{color:var(--muted);font-size:13px}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center}input,select,button{font:inherit;border-radius:10px;padding:10px 12px;border:1px solid #d6dce6;background:white;color:var(--ink)}input{min-width:0}button{cursor:pointer;font-weight:650}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:var(--blue);color:white;border-color:var(--blue)}.positive{background:#e8f6ef;color:#087548;border-color:#ccebd9}.negative{background:#fff0f0;color:#b52e2e;border-color:#f4d2d2}.soft{background:#f3f6fa}.danger{background:#fff0f0;color:#a52c2c;border-color:#f0cccc}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}td:last-child,th:last-child{text-align:right}.student-name{font-weight:700}.points{font-size:19px;font-weight:800}.actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.small{padding:7px 9px;font-size:13px}.empty{text-align:center;padding:28px;color:var(--muted)}
+.hidden{display:none!important}.student-card{display:flex;justify-content:space-between;gap:12px;align-items:center}.student-card h2{margin:2px 0}.pill{border-radius:999px;background:#eef3fa;padding:4px 9px;font-size:12px}
+.modal-back{position:fixed;inset:0;background:#10203388;display:grid;place-items:center;padding:15px;z-index:5}.modal{background:white;border-radius:17px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}.modal h2{margin-top:0}.formrow{display:grid;gap:6px;margin:12px 0}.formrow input{width:100%}.qrgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.qrbox{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;break-inside:avoid}.qrbox canvas,.qrbox img{margin:8px auto;display:block}.notice{background:#fff8e7;border:1px solid #f1dfae;padding:12px;border-radius:12px;font-size:13px}.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.history{font-size:13px}.history div{padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:650px){.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:span 2}table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:8px 0}td{border:0;padding:5px 0;text-align:left!important}.actions{justify-content:flex-start}.student-card{align-items:flex-start}}
+@media print{header,.no-print,.notice{display:none!important}body{background:white}.panel{box-shadow:none;border:0}.qrbox{border:1px solid #bbb}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>⭐ Puntos de mi grupo</h1><p>Panel de la maestra · Quinto grado · 25 alumnos</p></div></header>
+<main class="wrap">
+<section id="login" class="panel" style="max-width:440px;margin:24px auto">
+<h2>Acceso de la maestra</h2><p class="muted">Ingresa tu clave para administrar los puntos. La clave inicial es <b>1234</b>; cámbiala al entrar.</p>
+<div class="formrow"><label for="pin">Contraseña</label><input id="pin" type="password" inputmode="numeric" placeholder="Tu contraseña"></div>
+<button class="primary" id="loginBtn">Entrar</button><p id="loginError" class="muted" style="color:#b52e2e"></p>
+</section>
+<div id="app" class="hidden">
+<div class="panel">
+<div class="stats">
+<div class="stat"><span class="muted">Alumnos registrados</span><b id="count">0</b></div>
+<div class="stat"><span class="muted">Puntos del grupo</span><b id="total">0</b></div>
+<div class="stat"><span class="muted">Mayor puntaje</span><b id="top">—</b></div>
+</div>
+</div>
+<div class="panel no-print">
+<div class="toolbar"><h2 style="margin:0">Mi grupo</h2><div class="controls">
+<button class="primary" id="addBtn">＋ Agregar alumno</button>
+<button class="soft" id="qrBtn">▦ Códigos QR</button>
+<button class="soft" id="exportBtn">Respaldar datos</button>
+<label class="soft" style="cursor:pointer">Importar respaldo<input id="importFile" type="file" accept="application/json" hidden></label>
+</div></div>
+<p class="muted">Registra hasta 25 alumnos. Selecciona un alumno para sumar o restar puntos y consultar su historial.</p>
+<div class="controls"><input id="search" placeholder="Buscar alumno..." aria-label="Buscar alumno"><select id="sort"><option value="name">Ordenar: nombre</option><option value="points">Ordenar: más puntos</option><option value="low">Ordenar: menos puntos</option></select></div>
+</div>
+<div class="panel">
+<div id="studentList"></div>
+</div>
+<div class="panel no-print">
+<div class="toolbar"><div><b>Seguridad y datos</b><div class="muted">La información se guarda en este navegador y dispositivo.</div></div><button id="changePin" class="soft">Cambiar contraseña</button></div>
+<p class="muted">Usa “Respaldar datos” periódicamente para guardar una copia. El respaldo permite recuperar tu lista y los historiales en otro dispositivo.</p>
+<button id="logout" class="soft">Cerrar sesión</button>
+</div>
+</div>
+</main>
+<div id="modalRoot"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const KEY='puntos_quinto_v1', PINKEY='puntos_quinto_pin_v1';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"students":[]}');
+let pin=localStorage.getItem(PINKEY)||'1234', selected=null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function login(){if($('pin').value===pin){$('login').classList.add('hidden');$('app').classList.remove('hidden');$('loginError').textContent='';render();if(pin==='1234')setTimeout(()=>alert('Por seguridad, cambia la contraseña inicial desde “Cambiar contraseña”.'),150)}else $('loginError').textContent='Contraseña incorrecta.'}
+$('loginBtn').onclick=login;$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+$('logout').onclick=()=>{$('app').classList.add('hidden');$('login').classList.remove('hidden');$('pin').value=''};
+function render(){
+ const students=data.students; $('count').textContent=students.length;
+ $('total').textContent=students.reduce((a,s)=>a+s.points,0);
+ $('top').textContent=students.length?Math.max(...students.map(s=>s.points))+' pts':'—';
+ const q=$('search').value.toLowerCase(), sort=$('sort').value;
+ let arr=students.filter(s=>s.name.toLowerCase().includes(q));
+ arr.sort(sort==='points'?(a,b)=>b.points-a.points:sort==='low'?(a,b)=>a.points-b.points:(a,b)=>a.name.localeCompare(b.name,'es'));
+ if(!arr.length){$('studentList').innerHTML='<div class="empty">'+(students.length?'No hay coincidencias.':'Aún no hay alumnos. Usa “Agregar alumno” para comenzar.')+'</div>';return}
+ $('studentList').innerHTML='<table><thead><tr><th>Alumno</th><th>Puntos</th><th class="no-print">Acciones</th></tr></thead><tbody>'+arr.map(s=>`<tr><td><span class="student-name">${esc(s.name)}</span><div class="muted">${s.history.length} movimientos</div></td><td><span class="points">${s.points}</span> <span class="muted">pts</span></td><td class="no-print"><div class="actions"><button class="small positive" onclick="openMove('${s.id}','add')">＋ Sumar</button><button class="small negative" onclick="openMove('${s.id}','sub')">− Restar</button><button class="small soft" onclick="openDetail('${s.id}')">Ficha / QR</button></div></td></tr>`).join('')+'</tbody></table>';
+}
+$('search').oninput=render;$('sort').onchange=render;
+function modal(content){$('modalRoot').innerHTML=`<div class="modal-back" onclick="if(event.target===this)closeModal()"><div class="modal">${content}</div></div>`}
+function closeModal(){$('modalRoot').innerHTML=''}
+$('addBtn').onclick=()=>{
+ if(data.students.length>=25){alert('Ya registraste los 25 lugares del grupo.');return}
+ modal(`<h2>Agregar alumno</h2><div class="formrow"><label>Nombre y apellidos</label><input id="newName" maxlength="80" placeholder="Nombre completo"></div><div class="controls"><button class="primary" onclick="addStudent()">Guardar alumno</button><button class="soft" onclick="closeModal()">Cancelar</button></div>`);
+ $('newName').focus();
+};
+function addStudent(){let name=$('newName').value.trim();if(!name)return alert('Escribe el nombre del alumno.');if(data.students.some(s=>s.name.toLowerCase()===name.toLowerCase()))return alert('Ese alumno ya está registrado.');data.students.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name,points:0,history:[]});closeModal();save()}
+function openMove(id,kind){let s=data.students.find(x=>x.id===id);if(!s)return;selected=id;
+ modal(`<h2>${kind==='add'?'Sumar puntos':'Restar puntos'}</h2><p><b>${esc(s.name)}</b> · Saldo actual: <b>${s.points} puntos</b></p><div class="formrow"><label>Cantidad de puntos</label><input id="amount" type="number" min="1" max="9999" value="1"></div><div class="formrow"><label>Motivo (opcional)</label><input id="reason" maxlength="100" placeholder="${kind==='add'?'Ej. Participación, tarea, esfuerzo':'Ej. Incumplimiento de acuerdo'}"></div><div class="controls"><button class="${kind==='add'?'positive':'negative'}" onclick="applyMove('${id}','${kind}')">Confirmar ${kind==='add'?'suma':'resta'}</button><button class="soft" onclick="closeModal()">Cancelar</button></div>`);
+}
+function applyMove(id,kind){let s=data.students.find(x=>x.id===id),n=Math.floor(Number($('amount').value));if(!n||n<1)return alert('Escribe una cantidad válida.');if(kind==='sub'&&n>s.points)return alert('No puedes restar más puntos de los que tiene el alumno.');let delta=kind==='add'?n:-n;s.points+=delta;s.history.unshift({delta,reason:$('reason').value.trim()||'Sin motivo',date:new Date().toLocaleString('es-MX')});closeModal();save()}
+function openDetail(id){let s=data.students.find(x=>x.id===id);if(!s)return;
+ const base=location.href.split('#')[0], link=base+'#alumno='+encodeURIComponent(s.id);
+ modal(`<div class="student-card"><div><span class="pill">Ficha individual</span><h2>${esc(s.name)}</h2><b style="font-size:28px">${s.points} puntos</b></div><button class="soft" onclick="closeModal()">✕</button></div><p class="muted">Código QR de acceso directo a esta ficha (cuando el programa esté publicado en una dirección web).</p><div id="studentQr" style="display:grid;place-items:center;padding:10px"></div><p class="muted" style="word-break:break-all">${esc(link)}</p><div class="controls no-print"><button class="primary" onclick="openMove('${id}','add')">＋ Sumar</button><button class="negative" onclick="openMove('${id}','sub')">− Restar</button><button class="soft" onclick="copyLink('${encodeURIComponent(link)}')">Copiar enlace</button></div><h3>Historial de movimientos</h3><div class="history">${s.history.length?s.history.map(h=>`<div><b style="color:${h.delta>0?'#16865d':'#c74343'}">${h.delta>0?'+':''}${h.delta} puntos</b> · ${esc(h.reason)}<br><span class="muted">${esc(h.date)}</span></div>`).join(''):'<p class="muted">Sin movimientos todavía.</p>'}</div><div class="controls no-print" style="margin-top:14px"><button class="danger small" onclick="deleteStudent('${id}')">Eliminar alumno</button></div>`);
+ if(window.QRCode)new QRCode($('studentQr'),{text:link,width:170,height:170});else $('studentQr').textContent='Para generar QR, abre el programa con conexión a internet.';
+}
+function copyLink(encoded){let link=decodeURIComponent(encoded);navigator.clipboard?.writeText(link).then(()=>alert('Enlace copiado.')).catch(()=>prompt('Copia este enlace:',link))}
+function deleteStudent(id){if(!confirm('¿Eliminar al alumno y todo su historial? Esta acción no se puede deshacer.'))return;data.students=data.students.filter(s=>s.id!==id);closeModal();save()}
+$('qrBtn').onclick=()=>{
+ let base=location.href.split('#')[0];
+ modal(`<h2>Códigos QR del grupo</h2><p class="muted">Imprime esta hoja y entrega a cada alumno su QR. Los códigos abrirán su ficha si el programa está publicado en una dirección web estable.</p><div class="notice">Importante: si estás usando el archivo directamente desde tu computadora (file://), los QR no funcionarán en otros dispositivos. Primero tendrás que publicar el archivo en un sitio web seguro.</div><div id="allQrs" class="qrgrid" style="margin-top:14px"></div><div class="controls no-print" style="margin-top:14px"><button class="primary" onclick="window.print()">Imprimir QR</button><button class="soft" onclick="closeModal()">Cerrar</button></div>`);
+ if(!window.QRCode){$('allQrs').textContent='No se pudo cargar el generador QR. Revisa tu conexión a internet y vuelve a intentarlo.';return}
+ data.students.forEach(s=>{let box=document.createElement('div');box.className='qrbox';let title=document.createElement('b');title.textContent=s.name;let qr=document.createElement('div');let label=document.createElement('div');label.className='muted';label.textContent='Quinto grado';box.append(title,qr,label);$('allQrs').append(box);new QRCode(qr,{text:base+'#alumno='+encodeURIComponent(s.id),width:130,height:130})});
+};
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),...data},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='respaldo_puntos_quinto.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let obj=JSON.parse(await f.text());if(!Array.isArray(obj.students)||obj.students.length>25)throw Error();if(!confirm('La importación reemplazará la lista actual. ¿Continuar?'))return;data=obj;save();alert('Respaldo importado.')}catch{alert('El archivo no es un respaldo válido.')}e.target.value=''};
+$('changePin').onclick=()=>modal(`<h2>Cambiar contraseña</h2><div class="formrow"><label>Contraseña actual</label><input id="oldPin" type="password"></div><div class="formrow"><label>Nueva contraseña (mínimo 4 caracteres)</label><input id="newPin" type="password"></div><div class="controls"><button class="primary" onclick="setPin()">Guardar</button><button class="soft" onclick="closeModal()">Cancelar</button></div>`);
+function setPin(){if($('oldPin').value!==pin)return alert('La contraseña actual no coincide.');let n=$('newPin').value;if(n.length<4)return alert('Usa al menos 4 caracteres.');pin=n;localStorage.setItem(PINKEY,pin);closeModal();alert('Contraseña actualizada.')}
+function routeQR(){let m=location.hash.match(/^#alumno=(.+)$/);if(!m)return;let id=decodeURIComponent(m[1]);let s=data.students.find(x=>x.id===id);if(s){if(!$('app').classList.contains('hidden'))openDetail(id);else{ $('login').classList.remove('hidden');$('app').classList.add('hidden');$('loginError').textContent='Inicia sesión para consultar la ficha de '+s.name+'.';}}}
+window.addEventListener('hashchange',routeQR);
+</script>
+</body></html>
