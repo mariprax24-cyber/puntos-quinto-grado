@@ -47,4 +47,3 @@ async function showPublic(token){$('login').classList.add('hidden');$('app').cla
 async function start(){const m=location.hash.match(/^#qr=([0-9a-f-]{36})$/i);if(m){await showPublic(decodeURIComponent(m[1]));return}const {data:{session}}=await db.auth.getSession();if(session)await showAdmin()}
 start();
 </script></body></html>
-
